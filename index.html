@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Perekapan Data Pembelian Barang Subsidi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS (XLSX) untuk Ekspor Excel Multi-Sheet Asli -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        energy: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        lpg: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        corporate: {
+                            800: '#1e3a8a',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .drag-active {
+            border-color: #059669 !important;
+            background-color: #ecfdf5 !important;
+            transform: scale(1.01);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Top Strip Keamanan & Layanan -->
+    <div class="bg-corporate-900 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-energy-400 shrink-0"></i>
+                <span class="font-medium text-slate-200">100% Gratis • Cloud &amp; Offline Sync • Penyimpanan Otomatis Google Sheets &amp; Drive</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="liveClock" class="font-medium text-slate-400">Memuat waktu...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar Profesional -->
+    <header class="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-between items-center min-h-[5rem] py-3 gap-3">
+                <!-- Brand & Logo Layanan Subsidi -->
+                <div class="flex items-center gap-3.5">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-corporate-800 via-energy-700 to-teal-700 text-white shadow-md shadow-energy-600/20 shrink-0">
+                        <i data-lucide="landmark" class="w-6 h-6"></i>
+                        <span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-lpg-500 border-2 border-white rounded-full"></span>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">
+                                Portal Perekapan Data Pembelian Barang Subsidi
+                            </h1>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                100% Gratis • Cloud &amp; Offline Sync
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">
+                            Sistem Pendataan Penyaluran Gas LPG 3 Kg, Beras SPHP, Pupuk &amp; Minyakita
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tombol Integrasi Google Sheets & Navigasi Cepat -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <button type="button" onclick="openSheetsConfigModal()" id="sheetsConfigHeaderBtn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer">
+                        <span id="sheetsStatusDot" class="relative flex h-2.5 w-2.5 shrink-0">
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                        </span>
+                        <i data-lucide="sheet" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                        <span>Integrasi Google Sheets</span>
+                        <span id="sheetsStatusLabel" class="inline-block text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">Mode Lokal</span>
+                    </button>
+
+                    <button type="button" onclick="exportToExcel()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-energy-600 hover:bg-energy-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-100"></i>
+                        <span>Export Excel (.xlsx)</span>
+                    </button>
+
+                    <a href="#rekapan-section" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition-colors">
+                        <i data-lucide="database" class="w-4 h-4 text-energy-600"></i>
+                        <span class="hidden sm:inline">Rekapan</span>
+                        <span id="navCounterBadge" class="bg-energy-600 text-white text-xs px-2 py-0.5 rounded-full">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner & Statistik -->
+    <section class="bg-gradient-to-r from-slate-900 via-corporate-900 to-energy-900 text-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-emerald-200">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>Verifikasi Identitas Penerima Barang Bersubsidi</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                        Pencatatan Pembelian Barang Subsidi Secara Tertib &amp; Terstruktur
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+                        Pembelian <strong class="text-amber-300">Gas LPG 3 Kg</strong> memerlukan lampiran <strong>Nama + KTP + KK</strong>, sedangkan komoditas <strong class="text-emerald-300">Beras SPHP, Pupuk Subsidi &amp; Minyakita</strong> cukup melampirkan <strong>Nama + KTP saja</strong>.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-5 grid grid-cols-3 gap-3 sm:gap-4">
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                        <p class="text-xs text-slate-300 font-medium">Total Transaksi</p>
+                        <p id="statTotalRecords" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
+                        <p class="text-[11px] text-emerald-300 mt-1">Semua komoditas</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                        <p class="text-xs text-slate-300 font-medium">Input Hari Ini</p>
+                        <p id="statTodayRecords" class="text-2xl sm:text-3xl font-extrabold text-lpg-400 mt-1">0</p>
+                        <p class="text-[11px] text-slate-300 mt-1">Tanggal berjalan</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                        <p class="text-xs text-slate-300 font-medium">Status Sinkronisasi</p>
+                        <p id="statSyncMode" class="text-base font-bold text-amber-300 mt-1.5">Mode Lokal</p>
+                        <button type="button" onclick="openSheetsConfigModal()" class="text-[11px] text-energy-300 hover:text-white underline mt-1 cursor-pointer">Atur Google Sheets &rarr;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Statistik Per Kategori Barang Subsidi -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-white/10">
+                <div class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-4 py-3 flex items-center justify-between transition-colors">
+                    <div>
+                        <p class="text-[11px] text-amber-300 font-semibold">Gas LPG 3 Kg</p>
+                        <p class="text-xs text-slate-300">Wajib KTP + KK</p>
+                    </div>
+                    <span id="countLpg" class="text-xl font-extrabold text-white">0</span>
+                </div>
+                <div class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-4 py-3 flex items-center justify-between transition-colors">
+                    <div>
+                        <p class="text-[11px] text-yellow-300 font-semibold">Beras SPHP</p>
+                        <p class="text-xs text-slate-300">Cukup KTP</p>
+                    </div>
+                    <span id="countBeras" class="text-xl font-extrabold text-white">0</span>
+                </div>
+                <div class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-4 py-3 flex items-center justify-between transition-colors">
+                    <div>
+                        <p class="text-[11px] text-emerald-300 font-semibold">Pupuk Subsidi</p>
+                        <p class="text-xs text-slate-300">Cukup KTP</p>
+                    </div>
+                    <span id="countPupuk" class="text-xl font-extrabold text-white">0</span>
+                </div>
+                <div class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-4 py-3 flex items-center justify-between transition-colors">
+                    <div>
+                        <p class="text-[11px] text-sky-300 font-semibold">Minyakita</p>
+                        <p class="text-xs text-slate-300">Cukup KTP</p>
+                    </div>
+                    <span id="countMinyak" class="text-xl font-extrabold text-white">0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <!-- BAGIAN 1: FORMULIR INPUT DATA -->
+        <section aria-labelledby="form-heading" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="px-6 py-5 sm:px-8 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-energy-600">Formulir Pendaftaran</span>
+                    <h3 id="form-heading" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+                        Input Data Pembelian Barang Subsidi
+                    </h3>
+                </div>
+                <div class="text-xs text-slate-500 flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+                    <i data-lucide="info" class="w-3.5 h-3.5 text-energy-600"></i>
+                    <span>Kolom bertanda <span class="text-rose-500 font-bold">*</span> wajib diisi</span>
+                </div>
+            </div>
+
+            <form id="purchaseForm" class="p-6 sm:p-8 space-y-6" novalidate>
+                <!-- Pilihan Jenis Barang Subsidi -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-800 mb-2.5">
+                        Jenis Barang Subsidi <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <label class="cursor-pointer group relative">
+                            <input type="radio" name="jenisBarang" value="Gas LPG 3 Kg" checked class="peer sr-only">
+                            <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 peer-checked:border-lpg-500 peer-checked:bg-amber-50/60 hover:border-slate-300 transition-all h-full">
+                                <div class="flex items-center justify-between">
+                                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amber-100 text-amber-700">
+                                        <i data-lucide="flame" class="w-5 h-5"></i>
+                                    </span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/70 text-amber-900">KTP + KK</span>
+                                </div>
+                                <p class="font-bold text-slate-900 mt-3 text-sm">Gas LPG 3 Kg</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Wajib lampirkan KTP &amp; KK</p>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer group relative">
+                            <input type="radio" name="jenisBarang" value="Beras SPHP" class="peer sr-only">
+                            <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 peer-checked:border-energy-600 peer-checked:bg-energy-50/60 hover:border-slate-300 transition-all h-full">
+                                <div class="flex items-center justify-between">
+                                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-yellow-100 text-yellow-700">
+                                        <i data-lucide="wheat" class="w-5 h-5"></i>
+                                    </span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Cukup KTP</span>
+                                </div>
+                                <p class="font-bold text-slate-900 mt-3 text-sm">Beras SPHP</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Cukup nama &amp; KTP</p>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer group relative">
+                            <input type="radio" name="jenisBarang" value="Pupuk Subsidi" class="peer sr-only">
+                            <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 peer-checked:border-energy-600 peer-checked:bg-energy-50/60 hover:border-slate-300 transition-all h-full">
+                                <div class="flex items-center justify-between">
+                                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700">
+                                        <i data-lucide="sprout" class="w-5 h-5"></i>
+                                    </span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Cukup KTP</span>
+                                </div>
+                                <p class="font-bold text-slate-900 mt-3 text-sm">Pupuk Subsidi</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Cukup nama &amp; KTP</p>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer group relative">
+                            <input type="radio" name="jenisBarang" value="Minyakita" class="peer sr-only">
+                            <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 peer-checked:border-energy-600 peer-checked:bg-energy-50/60 hover:border-slate-300 transition-all h-full">
+                                <div class="flex items-center justify-between">
+                                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-sky-100 text-sky-700">
+                                        <i data-lucide="droplets" class="w-5 h-5"></i>
+                                    </span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Cukup KTP</span>
+                                </div>
+                                <p class="font-bold text-slate-900 mt-3 text-sm">Minyakita</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Cukup nama &amp; KTP</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Baris Nama Lengkap & Tanggal Pembelian -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                    <div class="md:col-span-8">
+                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                            Nama Lengkap <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
+                            </div>
+                            <input 
+                                type="text" 
+                                id="namaLengkap" 
+                                name="namaLengkap" 
+                                placeholder="Masukkan nama lengkap sesuai KTP"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-energy-500/30 focus:border-energy-600 transition-all"
+                            >
+                        </div>
+                        <p id="error-nama" class="hidden text-xs text-rose-600 mt-1.5 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                            <span>Nama lengkap wajib diisi.</span>
+                        </p>
+                    </div>
+
+                    <div class="md:col-span-4">
+                        <label for="tanggalPembelian" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                            Tanggal Pembelian <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+                            </div>
+                            <input 
+                                type="date" 
+                                id="tanggalPembelian" 
+                                name="tanggalPembelian"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-energy-500/30 focus:border-energy-600 transition-all"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Unggah Dokumen KTP & KK -->
+                <div id="docUploadGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- UPLOAD KTP -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-800 mb-1.5">
+                            Upload KTP (Kartu Tanda Penduduk) <span class="text-rose-500">*</span>
+                        </label>
+                        <div id="dropZoneKtp" class="relative group border-2 border-dashed border-slate-300 hover:border-energy-500 rounded-2xl p-5 text-center transition-all cursor-pointer bg-slate-50/60 hover:bg-energy-50/30">
+                            <input type="file" id="fileKtp" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden">
+
+                            <div id="emptyStateKtp" class="space-y-2.5 py-3">
+                                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm text-energy-600 flex items-center justify-center mx-auto group-hover:scale-105 transition-transform">
+                                    <i data-lucide="id-card" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-700">
+                                        Klik untuk unggah <span class="text-energy-600 underline">atau seret file KTP</span>
+                                    </p>
+                                    <p class="text-xs text-slate-400 mt-1">JPG, PNG, atau PDF (Maks. 5MB)</p>
+                                </div>
+                            </div>
+
+                            <div id="previewStateKtp" class="hidden text-left">
+                                <div class="relative rounded-xl overflow-hidden bg-slate-900/5 border border-slate-200 h-36 flex items-center justify-center mb-3">
+                                    <img id="imgPreviewKtp" src="" alt="Preview KTP" class="hidden w-full h-full object-cover">
+                                    <div id="pdfPreviewKtp" class="hidden flex flex-col items-center justify-center text-rose-600 p-4">
+                                        <i data-lucide="file-text" class="w-10 h-10 mb-1"></i>
+                                        <span class="text-xs font-bold uppercase tracking-wider">Dokumen PDF</span>
+                                    </div>
+                                    <button type="button" onclick="removeFile('ktp', event)" title="Hapus file KTP" class="absolute top-2 right-2 p-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-md transition-colors">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200">
+                                    <div class="min-w-0">
+                                        <p id="fileNameKtp" class="text-xs font-semibold text-slate-800 truncate">ktp.jpg</p>
+                                        <p id="fileSizeKtp" class="text-[11px] text-slate-400">0 KB</p>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-energy-700 bg-energy-50 px-2 py-0.5 rounded-md shrink-0">
+                                        <i data-lucide="check" class="w-3 h-3"></i> Siap
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="error-ktp" class="hidden text-xs text-rose-600 mt-1.5 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                            <span id="error-ktp-text">Dokumen KTP wajib diunggah.</span>
+                        </p>
+                    </div>
+
+                    <!-- UPLOAD KK (Muncul Hanya untuk Gas LPG 3 Kg) -->
+                    <div id="kkUploadWrapper" class="transition-all duration-200">
+                        <label class="block text-sm font-semibold text-slate-800 mb-1.5">
+                            Upload KK (Kartu Keluarga) <span class="text-rose-500">*</span>
+                        </label>
+                        <div id="dropZoneKk" class="relative group border-2 border-dashed border-slate-300 hover:border-energy-500 rounded-2xl p-5 text-center transition-all cursor-pointer bg-slate-50/60 hover:bg-energy-50/30">
+                            <input type="file" id="fileKk" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden">
+
+                            <div id="emptyStateKk" class="space-y-2.5 py-3">
+                                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm text-corporate-800 flex items-center justify-center mx-auto group-hover:scale-105 transition-transform">
+                                    <i data-lucide="users" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-700">
+                                        Klik untuk unggah <span class="text-energy-600 underline">atau seret file KK</span>
+                                    </p>
+                                    <p class="text-xs text-slate-400 mt-1">JPG, PNG, atau PDF (Maks. 5MB)</p>
+                                </div>
+                            </div>
+
+                            <div id="previewStateKk" class="hidden text-left">
+                                <div class="relative rounded-xl overflow-hidden bg-slate-900/5 border border-slate-200 h-36 flex items-center justify-center mb-3">
+                                    <img id="imgPreviewKk" src="" alt="Preview KK" class="hidden w-full h-full object-cover">
+                                    <div id="pdfPreviewKk" class="hidden flex flex-col items-center justify-center text-rose-600 p-4">
+                                        <i data-lucide="file-text" class="w-10 h-10 mb-1"></i>
+                                        <span class="text-xs font-bold uppercase tracking-wider">Dokumen PDF</span>
+                                    </div>
+                                    <button type="button" onclick="removeFile('kk', event)" title="Hapus file KK" class="absolute top-2 right-2 p-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-md transition-colors">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200">
+                                    <div class="min-w-0">
+                                        <p id="fileNameKk" class="text-xs font-semibold text-slate-800 truncate">kk.jpg</p>
+                                        <p id="fileSizeKk" class="text-[11px] text-slate-400">0 KB</p>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-energy-700 bg-energy-50 px-2 py-0.5 rounded-md shrink-0">
+                                        <i data-lucide="check" class="w-3 h-3"></i> Siap
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="error-kk" class="hidden text-xs text-rose-600 mt-1.5 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                            <span id="error-kk-text">Dokumen Kartu Keluarga (KK) wajib diunggah.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Banner Informasi Syarat Dokumen Dinamis -->
+                <div id="docRequirementBanner" class="p-3.5 rounded-xl bg-amber-50/90 border border-amber-200/90 flex items-start gap-3 text-xs text-amber-900">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                    <p id="docRequirementText">
+                        Pembelian <strong>Gas LPG 3 Kg</strong> mewajibkan lampiran <strong>Nama Lengkap + Foto/Scan KTP + Foto/Scan KK</strong>.
+                    </p>
+                </div>
+
+                <!-- Tombol Aksi Form -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-end gap-3">
+                    <button type="button" onclick="resetForm()" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition-colors cursor-pointer">
+                        Reset Formulir
+                    </button>
+                    <button type="submit" id="submitBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-energy-600 hover:bg-energy-700 active:bg-energy-800 text-white text-sm font-bold shadow-md shadow-energy-600/20 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                        <i data-lucide="check-circle-2" id="submitIcon" class="w-4 h-4"></i>
+                        <svg id="submitSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span id="submitBtnText">Simpan &amp; Rekap Data</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- BAGIAN 2: DASHBOARD REKAPAN DATA -->
+        <section id="rekapan-section" aria-labelledby="rekapan-heading" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="p-6 sm:px-8 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-corporate-800">Data Tersimpan</span>
+                    <h3 id="rekapan-heading" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+                        Tabel Rekapan Pembelian Barang Subsidi
+                    </h3>
+                    <p id="tableCountInfo" class="text-xs text-slate-500 mt-1">Menampilkan 0 data</p>
+                </div>
+
+                <!-- Pencarian & Tombol Export -->
+                <div class="flex flex-col items-stretch sm:items-end gap-1.5">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="relative flex-grow sm:flex-grow-0">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+                            </div>
+                            <input 
+                                type="text" 
+                                id="searchInput" 
+                                placeholder="Cari nama atau ID transaksi..."
+                                class="w-full sm:w-60 pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-energy-500/30 focus:border-energy-600 transition-all"
+                            >
+                        </div>
+
+                        <button type="button" onclick="exportToExcel()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-corporate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Export Excel (.xlsx)</span>
+                        </button>
+
+                        <button type="button" onclick="promptClearAll()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold transition-colors cursor-pointer" title="Hapus Seluruh Data Lokal">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span class="hidden md:inline">Hapus Semua</span>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-energy-600 shrink-0"></i>
+                        <span>File Excel (.xlsx) otomatis dipisah menjadi <strong>5 sheet</strong> berdasarkan jenis barang subsidi.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tab Filter Kategori -->
+            <div class="px-6 sm:px-8 py-3.5 bg-slate-50/70 border-b border-slate-100 flex items-center gap-2 overflow-x-auto custom-scrollbar">
+                <button type="button" data-filter="ALL" onclick="setCategoryFilter('ALL')" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-energy-600 text-white shadow-sm transition-all shrink-0 cursor-pointer">
+                    Semua Komoditas
+                </button>
+                <button type="button" data-filter="Gas LPG 3 Kg" onclick="setCategoryFilter('Gas LPG 3 Kg')" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all shrink-0 cursor-pointer">
+                    Gas LPG 3 Kg
+                </button>
+                <button type="button" data-filter="Beras SPHP" onclick="setCategoryFilter('Beras SPHP')" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all shrink-0 cursor-pointer">
+                    Beras SPHP
+                </button>
+                <button type="button" data-filter="Pupuk Subsidi" onclick="setCategoryFilter('Pupuk Subsidi')" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all shrink-0 cursor-pointer">
+                    Pupuk Subsidi
+                </button>
+                <button type="button" data-filter="Minyakita" onclick="setCategoryFilter('Minyakita')" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all shrink-0 cursor-pointer">
+                    Minyakita
+                </button>
+            </div>
+
+            <!-- Tabel Responsif -->
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                            <th class="py-4 px-5 w-14">No</th>
+                            <th class="py-4 px-5">Tanggal</th>
+                            <th class="py-4 px-5">Nama Lengkap</th>
+                            <th class="py-4 px-5">Jenis Barang Subsidi</th>
+                            <th class="py-4 px-5">Dokumen KTP</th>
+                            <th class="py-4 px-5">Dokumen KK</th>
+                            <th class="py-4 px-5">Sinkronisasi</th>
+                            <th class="py-4 px-5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Baris dirender dinamis lewat JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyTableState" class="hidden py-16 px-6 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="inbox" class="w-7 h-7"></i>
+                </div>
+                <h4 class="text-base font-bold text-slate-800">Belum Ada Data Rekapan</h4>
+                <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">
+                    Data pembelian barang subsidi yang Anda simpan akan muncul di sini atau sesuai filter yang dipilih.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Profesional -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-energy-500"></span>
+                <span>Portal Perekapan Data Pembelian Barang Subsidi • Gratis &amp; Siap Pakai</span>
+            </div>
+            <div>
+                Mendukung penyimpanan lokal browser, ekspor Excel (.xlsx) 5-sheet, dan sinkronisasi Google Sheets.
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL PRATINJAU DOKUMEN KTP / KK -->
+    <div id="docPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div>
+                    <h4 id="docModalTitle" class="font-bold text-slate-900 text-base">Pratinjau Dokumen</h4>
+                    <p id="docModalSubtitle" class="text-xs text-slate-500 mt-0.5">-</p>
+                </div>
+                <button type="button" onclick="closeDocModal()" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-grow flex items-center justify-center bg-slate-100/70 min-h-[260px]">
+                <img id="modalDocImage" src="" alt="Dokumen" class="hidden max-h-[60vh] w-auto rounded-xl shadow-md border border-slate-200 object-contain bg-white">
+                <iframe id="modalDocPdf" src="" class="hidden w-full h-[60vh] rounded-xl border border-slate-200 bg-white"></iframe>
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs text-slate-500">
+                    <span id="docModalFileName" class="font-semibold text-slate-700">-</span> • <span id="docModalFileSize">-</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a id="modalDownloadBtn" href="#" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-energy-600 hover:bg-energy-700 text-white text-xs font-semibold transition-colors">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Unduh Berkas</span>
+                    </a>
+                    <button type="button" onclick="closeDocModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition-colors cursor-pointer">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS SATU DATA -->
+    <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-lg font-bold text-slate-900">Hapus Data Rekapan?</h4>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Anda yakin ingin menghapus data atas nama <strong id="deleteTargetName" class="text-slate-900">-</strong> dari daftar rekapan lokal? Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="confirmDeleteBtn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                    Ya, Hapus Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS SEMUA DATA -->
+    <div id="clearAllConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-lg font-bold text-slate-900">Hapus Semua Data Rekapan?</h4>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Seluruh daftar transaksi yang tersimpan di peramban ini akan dihapus permanen (data yang sudah masuk ke Google Sheets Anda tetap aman). Lanjutkan?
+            </p>
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeClearAllModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" onclick="executeClearAll()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                    Ya, Kosongkan Semua
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIGURASI & PANDUAN GOOGLE SHEETS + GOOGLE DRIVE (GRATIS SELAMANYA) -->
+    <div id="sheetsConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 bg-gradient-to-r from-corporate-900 to-energy-900 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+                        <i data-lucide="sheet" class="w-5 h-5 text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-base sm:text-lg">Integrasi Google Sheets &amp; Google Drive</h4>
+                        <p class="text-xs text-slate-300">100% Gratis Selamanya • Pemisahan Sheet Otomatis per Jenis Barang Subsidi</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSheetsConfigModal()" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 text-sm text-slate-700">
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="appsScriptUrlInput" class="font-bold text-slate-900 text-sm">
+                            URL Web App Google Apps Script
+                        </label>
+                        <span id="modalConnectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                            Belum Terhubung (Mode Lokal)
+                        </span>
+                    </div>
+                    <input 
+                        type="url" 
+                        id="appsScriptUrlInput" 
+                        placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-energy-500/30 focus:border-energy-600"
+                    >
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                        <button type="button" onclick="saveAppsScriptUrl()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-energy-600 hover:bg-energy-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Simpan URL</span>
+                        </button>
+                        <button type="button" id="testConnBtn" onclick="testAppsScriptConnection()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-corporate-800 hover:bg-corporate-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                            <i data-lucide="wifi" class="w-4 h-4"></i>
+                            <span>Tes Koneksi</span>
+                        </button>
+                        <button type="button" onclick="clearAppsScriptUrl()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+                            <i data-lucide="unlink" class="w-4 h-4"></i>
+                            <span>Hapus URL</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <h5 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4 text-energy-600"></i>
+                        <span>Cara Mengaktifkan Rekap Otomatis ke Google Sheets (Gratis):</span>
+                    </h5>
+                    <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed bg-white p-4 rounded-xl border border-slate-200">
+                        <li>Buka <strong>Google Sheets</strong> (<a href="https://sheets.google.com" target="_blank" rel="noopener" class="text-energy-600 font-semibold underline">sheets.google.com</a>) dan buat Spreadsheet baru (misal: <em>Rekap Barang Subsidi</em>).</li>
+                        <li>Klik menu <strong>Ekstensi (Extensions) &rarr; Apps Script</strong> di bagian atas Spreadsheet.</li>
+                        <li>Hapus seluruh kode bawaan, lalu klik tombol <strong>Salin Kode Apps Script</strong> di bawah ini dan tempelkan ke editor Apps Script.</li>
+                        <li>Klik ikon <strong>Simpan (Ctrl+S)</strong>, lalu klik tombol biru <strong>Terapkan (Deploy) &rarr; Deployment baru (New deployment)</strong>.</li>
+                        <li>Pilih jenis <strong>Aplikasi web (Web app)</strong>, atur <em>Jalankan sebagai</em>: <strong>Saya (Me)</strong> dan <em>Yang memiliki akses</em>: <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Terapkan</strong> dan berikan izin akses Google Drive &amp; Sheets.</li>
+                        <li>Salin <strong>URL Aplikasi Web</strong> yang muncul, tempelkan ke kolom di atas, lalu klik <strong>Simpan URL</strong>.</li>
+                    </ol>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kode Google Apps Script (Auto-Drive &amp; Auto-Sheet)</span>
+                        <button type="button" onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer">
+                            <i data-lucide="copy" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span>Salin Kode Apps Script</span>
+                        </button>
+                    </div>
+                    <pre id="appsScriptCodeBlock" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-60 leading-relaxed border border-slate-800">function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'ok',
+    message: 'Webhook Portal Barang Subsidi Aktif!'
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    if (payload.action === 'ping') {
+      return ContentService.createTextOutput(JSON.stringify({ status: 'ok', message: 'Koneksi Berhasil!' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetName = payload.jenisBarang || 'Gas LPG 3 Kg';
+    var sheet = ss.getSheetByName(sheetName);
+
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+    }
+
+    if (sheet.getLastRow() === 0) {
+      if (sheetName === 'Gas LPG 3 Kg') {
+        sheet.appendRow(['No', 'Waktu Input', 'Tanggal Pembelian', 'Nama Lengkap', 'Link Dokumen KTP', 'Link Dokumen KK']);
+      } else {
+        sheet.appendRow(['No', 'Waktu Input', 'Tanggal Pembelian', 'Nama Lengkap', 'Link Dokumen KTP']);
+      }
+      sheet.getRange(1, 1, 1, sheet.getLastColumn()).setFontWeight('bold').setBackground('#ecfdf5');
+    }
+
+    var folderName = 'Berkas_Barang_Subsidi';
+    var folders = DriveApp.getFoldersByName(folderName);
+    var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+
+    function saveBase64ToDrive(fileObj, prefix) {
+      if (!fileObj || !fileObj.dataUrl || fileObj.dataUrl.indexOf('base64,') === -1) {
+        return fileObj && fileObj.name ? fileObj.name : '-';
+      }
+      var parts = fileObj.dataUrl.split('base64,');
+      var contentType = parts[0].replace('data:', '').replace(';', '');
+      var bytes = Utilities.base64Decode(parts[1]);
+      var cleanName = prefix + '_' + payload.nama.replace(/[^a-zA-Z0-9]/g, '_') + '_' + fileObj.name;
+      var blob = Utilities.newBlob(bytes, contentType, cleanName);
+      var file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Access.VIEW);
+      return file.getUrl();
+    }
+
+    var linkKtp = saveBase64ToDrive(payload.ktp, 'KTP');
+    var rowNum = sheet.getLastRow();
+    var waktuInput = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd/MM/yyyy HH:mm:ss') + ' WIB';
+
+    if (sheetName === 'Gas LPG 3 Kg') {
+      var linkKk = saveBase64ToDrive(payload.kk, 'KK');
+      sheet.appendRow([rowNum, waktuInput, payload.tanggal, payload.nama, linkKtp, linkKk]);
+    } else {
+      sheet.appendRow([rowNum, waktuInput, payload.tanggal, payload.nama, linkKtp]);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'success',
+      sheet: sheetName
+    })).setMimeType(ContentService.MimeType.JSON);
+
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'error',
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+                <button type="button" onclick="closeSheetsConfigModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+                    Selesai &amp; Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFIKASI SUKSES / ERROR -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        lucide.createIcons();
+
+        const STORAGE_KEY = 'subsidi_purchase_records_v2';
+        const WEBHOOK_URL_KEY = 'subsidi_apps_script_webhook_url_v1';
+        const MAX_FILE_SIZE = 5 * 1024 * 1024;
+        const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
+
+        let uploadedFiles = {
+            ktp: null,
+            kk: null
+        };
+
+        let deleteTargetId = null;
+        let currentCategoryFilter = 'ALL';
+        let currentSearchQuery = '';
+
+        function createSampleDocSVG(title, subtitle, code, accentColor) {
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+                    <defs>
+                        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#f8fafc"/>
+                            <stop offset="100%" stop-color="#e2e8f0"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="640" height="400" rx="20" fill="url(#bg)" stroke="#cbd5e1" stroke-width="3"/>
+                    <rect x="24" y="24" width="592" height="64" rx="12" fill="${accentColor}"/>
+                    <text x="320" y="63" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">${title}</text>
+                    <rect x="44" y="118" width="150" height="190" rx="12" fill="#cbd5e1"/>
+                    <circle cx="119" cy="188" r="36" fill="#94a3b8"/>
+                    <path d="M64 282 C64 242, 174 242, 174 282 Z" fill="#94a3b8"/>
+                    <text x="224" y="152" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a">${subtitle}</text>
+                    <text x="224" y="190" font-family="monospace" font-size="18" fill="#334155">ID / NIK: ${code}</text>
+                    <text x="224" y="228" font-family="Arial, sans-serif" font-size="15" fill="#64748b">Dokumen Pratinjau Contoh Sistem Rekapan</text>
+                    <rect x="224" y="256" width="220" height="38" rx="8" fill="#dcfce7" stroke="#86efac"/>
+                    <text x="334" y="281" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#166534" text-anchor="middle">TERVERIFIKASI</text>
+                </svg>
+            `.trim();
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function getRecords() {
+            const defaultRecords = [
+                {
+                    id: 'SUB-2026-001',
+                    nama: 'Ahmad Fauzi Hidayat',
+                    jenisBarang: 'Gas LPG 3 Kg',
+                    tanggal: getTodayISO(),
+                    waktuInput: '08:15 WIB',
+                    ktp: {
+                        name: 'KTP_Ahmad_Fauzi.jpg',
+                        size: '1.2 MB',
+                        type: 'image/svg+xml',
+                        dataUrl: createSampleDocSVG('KARTU TANDA PENDUDUK (e-KTP)', 'AHMAD FAUZI HIDAYAT', '3502171205880001', '#059669')
+                    },
+                    kk: {
+                        name: 'KK_Ahmad_Fauzi.jpg',
+                        size: '1.8 MB',
+                        type: 'image/svg+xml',
+                        dataUrl: createSampleDocSVG('KARTU KELUARGA (KK)', 'KEPALA KELUARGA: AHMAD FAUZI H.', 'No. 3502170409140012', '#1e3a8a')
+                    },
+                    status: 'Lengkap (KTP & KK)',
+                    syncStatus: 'local'
+                },
+                {
+                    id: 'SUB-2026-002',
+                    nama: 'Siti Rahmawati',
+                    jenisBarang: 'Beras SPHP',
+                    tanggal: getTodayISO(),
+                    waktuInput: '09:42 WIB',
+                    ktp: {
+                        name: 'KTP_Siti_Rahmawati.png',
+                        size: '940 KB',
+                        type: 'image/svg+xml',
+                        dataUrl: createSampleDocSVG('KARTU TANDA PENDUDUK (e-KTP)', 'SITI RAHMAWATI', '3502175408910002', '#d97706')
+                    },
+                    kk: null,
+                    status: 'Lengkap (KTP)',
+                    syncStatus: 'local'
+                },
+                {
+                    id: 'SUB-2026-003',
+                    nama: 'Slamet Riyadi',
+                    jenisBarang: 'Pupuk Subsidi',
+                    tanggal: getTodayISO(),
+                    waktuInput: '10:30 WIB',
+                    ktp: {
+                        name: 'eKTP_Slamet_Riyadi.jpg',
+                        size: '1.1 MB',
+                        type: 'image/svg+xml',
+                        dataUrl: createSampleDocSVG('KARTU TANDA PENDUDUK (e-KTP)', 'SLAMET RIYADI', '3502171503750008', '#0f766e')
+                    },
+                    kk: null,
+                    status: 'Lengkap (KTP)',
+                    syncStatus: 'local'
+                },
+                {
+                    id: 'SUB-2026-004',
+                    nama: 'Ratna Dewi Kartika',
+                    jenisBarang: 'Minyakita',
+                    tanggal: '2026-11-25',
+                    waktuInput: '14:20 WIB',
+                    ktp: {
+                        name: 'Scan_KTP_Ratna.jpg',
+                        size: '1.3 MB',
+                        type: 'image/svg+xml',
+                        dataUrl: createSampleDocSVG('KARTU TANDA PENDUDUK (e-KTP)', 'RATNA DEWI KARTIKA', '3502174911850003', '#0284c7')
+                    },
+                    kk: null,
+                    status: 'Lengkap (KTP)',
+                    syncStatus: 'local'
+                }
+            ];
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw === null) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultRecords));
+                    return defaultRecords;
+                }
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                console.error('Gagal membaca data rekapan:', err);
+                return defaultRecords;
+            }
+        }
+
+        function saveRecords(records) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            } catch (err) {
+                console.error('Gagal menyimpan ke localStorage:', err);
+                showToast('Penyimpanan browser penuh. Coba hapus beberapa data lama.', 'error');
+            }
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function initClockAndDate() {
+            const tanggalInput = document.getElementById('tanggalPembelian');
+            if (tanggalInput && !tanggalInput.value) {
+                tanggalInput.value = getTodayISO();
+            }
+
+            const clockEl = document.getElementById('liveClock');
+            function updateClock() {
+                if (!clockEl) return;
+                const now = new Date();
+                const options = {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                };
+                clockEl.textContent = now.toLocaleDateString('id-ID', options) + ' WIB';
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        function requiresKK(commodityName) {
+            return commodityName === 'Gas LPG 3 Kg';
+        }
+
+        function getSelectedCommodity() {
+            const checked = document.querySelector('input[name="jenisBarang"]:checked');
+            return checked ? checked.value : 'Gas LPG 3 Kg';
+        }
+
+        function updateCommodityUI() {
+            const commodity = getSelectedCommodity();
+            const needKk = requiresKK(commodity);
+            const kkWrapper = document.getElementById('kkUploadWrapper');
+            const docGrid = document.getElementById('docUploadGrid');
+            const reqBanner = document.getElementById('docRequirementBanner');
+            const reqText = document.getElementById('docRequirementText');
+
+            if (needKk) {
+                kkWrapper.classList.remove('hidden');
+                docGrid.classList.remove('md:grid-cols-1');
+                docGrid.classList.add('md:grid-cols-2');
+                reqBanner.className = 'p-3.5 rounded-xl bg-amber-50/90 border border-amber-200/90 flex items-start gap-3 text-xs text-amber-900';
+                reqText.innerHTML = 'Pembelian <strong>Gas LPG 3 Kg</strong> mewajibkan lampiran <strong>Nama Lengkap + Foto/Scan KTP + Foto/Scan KK</strong>.';
+            } else {
+                kkWrapper.classList.add('hidden');
+                docGrid.classList.remove('md:grid-cols-2');
+                docGrid.classList.add('md:grid-cols-1');
+                removeFile('kk');
+                reqBanner.className = 'p-3.5 rounded-xl bg-energy-50/90 border border-energy-200/90 flex items-start gap-3 text-xs text-energy-900';
+                reqText.innerHTML = `Pembelian <strong>${escapeHtml(commodity)}</strong> cukup melampirkan <strong>Nama Lengkap + Foto/Scan KTP saja</strong> (dokumen KK tidak diperlukan).`;
+            }
+            lucide.createIcons();
+        }
+
+        function setupFileUpload(type) {
+            const dropZone = document.getElementById(type === 'ktp' ? 'dropZoneKtp' : 'dropZoneKk');
+            const fileInput = document.getElementById(type === 'ktp' ? 'fileKtp' : 'fileKk');
+            if (!dropZone || !fileInput) return;
+
+            dropZone.addEventListener('click', (e) => {
+                if (e.target.closest('button')) return;
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    handleFileSelection(type, e.target.files[0]);
+                }
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.add('drag-active');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.remove('drag-active');
+                });
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                if (dt && dt.files && dt.files[0]) {
+                    handleFileSelection(type, dt.files[0]);
+                }
+            });
+        }
+
+        function handleFileSelection(type, file) {
+            hideFileError(type);
+
+            if (!ALLOWED_TYPES.includes(file.type)) {
+                showFileError(type, 'Format file tidak didukung. Gunakan JPG, PNG, atau PDF.');
+                return;
+            }
+
+            if (file.size > MAX_FILE_SIZE) {
+                showFileError(type, 'Ukuran file melebihi batas maksimal 5MB.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const dataUrl = event.target.result;
+                uploadedFiles[type] = {
+                    name: file.name,
+                    size: formatFileSize(file.size),
+                    type: file.type,
+                    dataUrl: dataUrl
+                };
+                renderFilePreview(type, uploadedFiles[type]);
+            };
+            reader.onerror = function() {
+                showFileError(type, 'Gagal membaca file. Silakan coba unggah ulang.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderFilePreview(type, fileObj) {
+            const isKtp = type === 'ktp';
+            const emptyState = document.getElementById(isKtp ? 'emptyStateKtp' : 'emptyStateKk');
+            const previewState = document.getElementById(isKtp ? 'previewStateKtp' : 'previewStateKk');
+            const imgPreview = document.getElementById(isKtp ? 'imgPreviewKtp' : 'imgPreviewKk');
+            const pdfPreview = document.getElementById(isKtp ? 'pdfPreviewKtp' : 'pdfPreviewKk');
+            const fileNameEl = document.getElementById(isKtp ? 'fileNameKtp' : 'fileNameKk');
+            const fileSizeEl = document.getElementById(isKtp ? 'fileSizeKtp' : 'fileSizeKk');
+
+            emptyState.classList.add('hidden');
+            previewState.classList.remove('hidden');
+            fileNameEl.textContent = fileObj.name;
+            fileSizeEl.textContent = fileObj.size;
+
+            if (fileObj.type === 'application/pdf') {
+                imgPreview.classList.add('hidden');
+                imgPreview.src = '';
+                pdfPreview.classList.remove('hidden');
+            } else {
+                pdfPreview.classList.add('hidden');
+                imgPreview.src = fileObj.dataUrl;
+                imgPreview.classList.remove('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        function removeFile(type, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const isKtp = type === 'ktp';
+            uploadedFiles[type] = null;
+
+            const fileInput = document.getElementById(isKtp ? 'fileKtp' : 'fileKk');
+            const emptyState = document.getElementById(isKtp ? 'emptyStateKtp' : 'emptyStateKk');
+            const previewState = document.getElementById(isKtp ? 'previewStateKtp' : 'previewStateKk');
+            const imgPreview = document.getElementById(isKtp ? 'imgPreviewKtp' : 'imgPreviewKk');
+            const pdfPreview = document.getElementById(isKtp ? 'pdfPreviewKtp' : 'pdfPreviewKk');
+
+            if (fileInput) fileInput.value = '';
+            if (imgPreview) {
+                imgPreview.src = '';
+                imgPreview.classList.add('hidden');
+            }
+            if (pdfPreview) pdfPreview.classList.add('hidden');
+            if (previewState) previewState.classList.add('hidden');
+            if (emptyState) emptyState.classList.remove('hidden');
+
+            hideFileError(type);
+            lucide.createIcons();
+        }
+
+        function showFileError(type, message) {
+            const errorEl = document.getElementById(type === 'ktp' ? 'error-ktp' : 'error-kk');
+            const errorTextEl = document.getElementById(type === 'ktp' ? 'error-ktp-text' : 'error-kk-text');
+            if (errorTextEl) errorTextEl.textContent = message;
+            if (errorEl) errorEl.classList.remove('hidden');
+        }
+
+        function hideFileError(type) {
+            const errorEl = document.getElementById(type === 'ktp' ? 'error-ktp' : 'error-kk');
+            if (errorEl) errorEl.classList.add('hidden');
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        const purchaseForm = document.getElementById('purchaseForm');
+        const namaInput = document.getElementById('namaLengkap');
+        const namaError = document.getElementById('error-nama');
+        const tanggalInput = document.getElementById('tanggalPembelian');
+
+        namaInput.addEventListener('input', () => {
+            if (namaInput.value.trim().length > 0) {
+                namaError.classList.add('hidden');
+                namaInput.classList.remove('border-rose-400');
+            }
+        });
+
+        purchaseForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const namaVal = namaInput.value.trim();
+            const selectedCommodity = getSelectedCommodity();
+            const needKk = requiresKK(selectedCommodity);
+            let isValid = true;
+
+            if (!namaVal) {
+                namaError.classList.remove('hidden');
+                namaInput.classList.add('border-rose-400');
+                namaInput.focus();
+                isValid = false;
+            }
+
+            if (!uploadedFiles.ktp) {
+                showFileError('ktp', 'Dokumen KTP wajib diunggah sebelum menyimpan data.');
+                isValid = false;
+            }
+
+            if (needKk && !uploadedFiles.kk) {
+                showFileError('kk', 'Dokumen Kartu Keluarga (KK) wajib diunggah untuk pembelian Gas LPG 3 Kg.');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                showToast('Mohon lengkapi seluruh kolom & dokumen yang diwajibkan.', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const submitIcon = document.getElementById('submitIcon');
+            const submitSpinner = document.getElementById('submitSpinner');
+            const submitBtnText = document.getElementById('submitBtnText');
+
+            submitBtn.disabled = true;
+            submitIcon.classList.add('hidden');
+            submitSpinner.classList.remove('hidden');
+
+            const webhookUrl = getWebhookUrl();
+            submitBtnText.textContent = webhookUrl ? 'Mengirim ke Google Sheets...' : 'Memverifikasi & Menyimpan...';
+
+            const now = new Date();
+            const jamStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' WIB';
+            const recordId = 'SUB-' + now.getFullYear() + '-' + String(Math.floor(100 + Math.random() * 900));
+            const tanggalVal = tanggalInput.value || getTodayISO();
+
+            const payloadToSend = {
+                id: recordId,
+                nama: namaVal,
+                jenisBarang: selectedCommodity,
+                tanggal: tanggalVal,
+                waktuInput: jamStr,
+                ktp: { ...uploadedFiles.ktp },
+                kk: needKk && uploadedFiles.kk ? { ...uploadedFiles.kk } : null
+            };
+
+            let syncResult = 'local';
+
+            if (webhookUrl) {
+                try {
+                    const response = await fetch(webhookUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8'
+                        },
+                        body: JSON.stringify(payloadToSend)
+                    });
+                    const resJson = await response.json();
+                    if (resJson && resJson.status === 'success') {
+                        syncResult = 'synced';
+                    } else {
+                        syncResult = 'failed';
+                    }
+                } catch (err) {
+                    console.error('Gagal mengirim ke Google Apps Script:', err);
+                    syncResult = 'failed';
+                }
+            }
+
+            const records = getRecords();
+            const newRecord = {
+                ...payloadToSend,
+                status: needKk ? 'Lengkap (KTP & KK)' : 'Lengkap (KTP)',
+                syncStatus: syncResult
+            };
+
+            records.unshift(newRecord);
+            saveRecords(records);
+
+            resetForm(selectedCommodity);
+            submitBtn.disabled = false;
+            submitIcon.classList.remove('hidden');
+            submitSpinner.classList.add('hidden');
+            submitBtnText.textContent = 'Simpan & Rekap Data';
+
+            renderTable();
+
+            if (syncResult === 'synced') {
+                showToast(`Berhasil! Data & berkas ${newRecord.jenisBarang} (${newRecord.nama}) terkirim ke Google Sheets & Drive.`, 'success');
+            } else if (syncResult === 'failed') {
+                showToast(`Data tersimpan di browser, namun gagal kirim ke Google Sheets. Periksa URL Web App Anda.`, 'error');
+            } else {
+                showToast(`Data pembelian ${newRecord.jenisBarang} atas nama "${newRecord.nama}" tersimpan lokal!`, 'success');
+            }
+
+            document.getElementById('rekapan-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        function resetForm(keepCommodity = 'Gas LPG 3 Kg') {
+            namaInput.value = '';
+            namaInput.classList.remove('border-rose-400');
+            namaError.classList.add('hidden');
+            if (tanggalInput) tanggalInput.value = getTodayISO();
+
+            const targetRadio = document.querySelector(`input[name="jenisBarang"][value="${keepCommodity}"]`);
+            if (targetRadio) targetRadio.checked = true;
+
+            removeFile('ktp');
+            removeFile('kk');
+            updateCommodityUI();
+        }
+
+        function setCategoryFilter(category) {
+            currentCategoryFilter = category;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+                    btn.classList.add('bg-energy-600', 'text-white', 'shadow-sm');
+                } else {
+                    btn.classList.remove('bg-energy-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+                }
+            });
+            renderTable();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            currentSearchQuery = e.target.value.trim().toLowerCase();
+            renderTable();
+        });
+
+        function getCommodityBadgeHTML(jenisBarang) {
+            switch (jenisBarang) {
+                case 'Gas LPG 3 Kg':
+                    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-600"></i>
+                        <span>Gas LPG 3 Kg</span>
+                    </span>`;
+                case 'Beras SPHP':
+                    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-200">
+                        <i data-lucide="wheat" class="w-3.5 h-3.5 text-yellow-700"></i>
+                        <span>Beras SPHP</span>
+                    </span>`;
+                case 'Pupuk Subsidi':
+                    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        <i data-lucide="sprout" class="w-3.5 h-3.5 text-emerald-700"></i>
+                        <span>Pupuk Subsidi</span>
+                    </span>`;
+                case 'Minyakita':
+                    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200">
+                        <i data-lucide="droplets" class="w-3.5 h-3.5 text-sky-700"></i>
+                        <span>Minyakita</span>
+                    </span>`;
+                default:
+                    return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(jenisBarang)}</span>`;
+            }
+        }
+
+        function renderTable() {
+            const allRecords = getRecords();
+            updateStatistics(allRecords);
+
+            const filtered = allRecords.filter(item => {
+                const matchCategory = currentCategoryFilter === 'ALL' || item.jenisBarang === currentCategoryFilter;
+                const matchSearch = !currentSearchQuery ||
+                    item.nama.toLowerCase().includes(currentSearchQuery) ||
+                    item.id.toLowerCase().includes(currentSearchQuery) ||
+                    item.jenisBarang.toLowerCase().includes(currentSearchQuery);
+                return matchCategory && matchSearch;
+            });
+
+            const tbody = document.getElementById('recordsTableBody');
+            const emptyState = document.getElementById('emptyTableState');
+            const tableCountInfo = document.getElementById('tableCountInfo');
+
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                tableCountInfo.textContent = 'Menampilkan 0 data';
+            } else {
+                emptyState.classList.add('hidden');
+                tableCountInfo.textContent = `Menampilkan ${filtered.length} dari ${allRecords.length} total transaksi`;
+
+                filtered.forEach((item, index) => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/90 transition-colors';
+
+                    const kkCellContent = item.kk
+                        ? `<button type="button" onclick="openDocModal('${item.id}', 'kk')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200/80 text-xs font-semibold transition-colors cursor-pointer">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 text-blue-600"></i>
+                                <span class="max-w-[120px] truncate">${escapeHtml(item.kk.name)}</span>
+                           </button>`
+                        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs font-medium">
+                                <span>— Tidak Diperlukan</span>
+                           </span>`;
+
+                    let syncBadgeHtml = '';
+                    if (item.syncStatus === 'synced') {
+                        syncBadgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Terkirim ke Google Sheets & Drive">
+                            <i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            <span>Cloud Sheets</span>
+                        </span>`;
+                    } else if (item.syncStatus === 'failed') {
+                        syncBadgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200" title="Gagal sinkronisasi ke Google Sheets">
+                            <i data-lucide="cloud-off" class="w-3.5 h-3.5 text-rose-600"></i>
+                            <span>Gagal Sync</span>
+                        </span>`;
+                    } else {
+                        syncBadgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200" title="Tersimpan Lokal di Browser">
+                            <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-slate-500"></i>
+                            <span>Lokal</span>
+                        </span>`;
+                    }
+
+                    tr.innerHTML = `
+                        <td class="py-4 px-5 font-medium text-slate-500">${index + 1}</td>
+                        <td class="py-4 px-5">
+                            <div class="text-slate-800 font-medium">${formatTanggalIndo(item.tanggal)}</div>
+                            <div class="text-xs text-slate-400">${escapeHtml(item.waktuInput || '')}</div>
+                        </td>
+                        <td class="py-4 px-5">
+                            <div class="font-bold text-slate-900">${escapeHtml(item.nama)}</div>
+                            <div class="text-xs text-slate-400 font-mono mt-0.5">${escapeHtml(item.id)}</div>
+                        </td>
+                        <td class="py-4 px-5">
+                            ${getCommodityBadgeHTML(item.jenisBarang)}
+                        </td>
+                        <td class="py-4 px-5">
+                            <button type="button" onclick="openDocModal('${item.id}', 'ktp')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-energy-50 hover:bg-energy-100 text-energy-800 border border-energy-200/80 text-xs font-semibold transition-colors cursor-pointer">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 text-energy-600"></i>
+                                <span class="max-w-[120px] truncate">${escapeHtml(item.ktp.name)}</span>
+                            </button>
+                        </td>
+                        <td class="py-4 px-5">
+                            ${kkCellContent}
+                        </td>
+                        <td class="py-4 px-5">
+                            ${syncBadgeHtml}
+                        </td>
+                        <td class="py-4 px-5 text-right">
+                            <button type="button" onclick="promptDelete('${item.id}', '${escapeHtml(item.nama).replace(/'/g, "\\'")}')" title="Hapus Data" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            lucide.createIcons();
+        }
+
+        function updateStatistics(records) {
+            const todayISO = getTodayISO();
+            const todayCount = records.filter(r => r.tanggal === todayISO).length;
+
+            const lpgCount = records.filter(r => r.jenisBarang === 'Gas LPG 3 Kg').length;
+            const berasCount = records.filter(r => r.jenisBarang === 'Beras SPHP').length;
+            const pupukCount = records.filter(r => r.jenisBarang === 'Pupuk Subsidi').length;
+            const minyakCount = records.filter(r => r.jenisBarang === 'Minyakita').length;
+
+            document.getElementById('statTotalRecords').textContent = records.length;
+            document.getElementById('statTodayRecords').textContent = todayCount;
+            document.getElementById('navCounterBadge').textContent = records.length;
+
+            document.getElementById('countLpg').textContent = lpgCount;
+            document.getElementById('countBeras').textContent = berasCount;
+            document.getElementById('countPupuk').textContent = pupukCount;
+            document.getElementById('countMinyak').textContent = minyakCount;
+        }
+
+        function openDocModal(recordId, docType) {
+            const records = getRecords();
+            const record = records.find(r => r.id === recordId);
+            if (!record) return;
+
+            const docObj = docType === 'ktp' ? record.ktp : record.kk;
+            if (!docObj) {
+                showToast('Dokumen KK tidak diperlukan untuk komoditas ini.', 'info');
+                return;
+            }
+
+            const modal = document.getElementById('docPreviewModal');
+            const titleEl = document.getElementById('docModalTitle');
+            const subtitleEl = document.getElementById('docModalSubtitle');
+            const fileNameEl = document.getElementById('docModalFileName');
+            const fileSizeEl = document.getElementById('docModalFileSize');
+            const imgEl = document.getElementById('modalDocImage');
+            const pdfFrame = document.getElementById('modalDocPdf');
+            const downloadBtn = document.getElementById('modalDownloadBtn');
+
+            titleEl.textContent = docType === 'ktp' ? 'Pratinjau Dokumen KTP' : 'Pratinjau Dokumen Kartu Keluarga (KK)';
+            subtitleEl.textContent = `Pemohon: ${record.nama} • ${record.jenisBarang} • ${formatTanggalIndo(record.tanggal)}`;
+            fileNameEl.textContent = docObj.name;
+            fileSizeEl.textContent = `Ukuran: ${docObj.size}`;
+            downloadBtn.href = docObj.dataUrl;
+            downloadBtn.download = docObj.name;
+
+            if (docObj.type === 'application/pdf') {
+                imgEl.classList.add('hidden');
+                imgEl.src = '';
+                pdfFrame.src = docObj.dataUrl;
+                pdfFrame.classList.remove('hidden');
+            } else {
+                pdfFrame.classList.add('hidden');
+                pdfFrame.src = '';
+                imgEl.src = docObj.dataUrl;
+                imgEl.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDocModal() {
+            const modal = document.getElementById('docPreviewModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('modalDocImage').src = '';
+            document.getElementById('modalDocPdf').src = '';
+        }
+
+        function promptDelete(id, nama) {
+            deleteTargetId = id;
+            document.getElementById('deleteTargetName').textContent = nama;
+            const modal = document.getElementById('deleteConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            const modal = document.getElementById('deleteConfirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            if (!deleteTargetId) return;
+            const records = getRecords().filter(r => r.id !== deleteTargetId);
+            saveRecords(records);
+            closeDeleteModal();
+            renderTable();
+            showToast('Data rekapan berhasil dihapus.', 'info');
+        });
+
+        function promptClearAll() {
+            const records = getRecords();
+            if (records.length === 0) {
+                showToast('Tabel rekapan sudah kosong.', 'info');
+                return;
+            }
+            const modal = document.getElementById('clearAllConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeClearAllModal() {
+            const modal = document.getElementById('clearAllConfirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeClearAll() {
+            saveRecords([]);
+            closeClearAllModal();
+            renderTable();
+            showToast('Seluruh data rekapan lokal berhasil dikosongkan.', 'info');
+        }
+
+        function getWebhookUrl() {
+            return (localStorage.getItem(WEBHOOK_URL_KEY) || '').trim();
+        }
+
+        function updateSheetsStatusUI() {
+            const url = getWebhookUrl();
+            const dot = document.getElementById('sheetsStatusDot');
+            const label = document.getElementById('sheetsStatusLabel');
+            const heroSyncMode = document.getElementById('statSyncMode');
+            const modalBadge = document.getElementById('modalConnectionBadge');
+
+            if (url) {
+                dot.innerHTML = `
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                `;
+                label.className = 'inline-block text-[11px] px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold';
+                label.textContent = 'Terhubung';
+
+                if (heroSyncMode) {
+                    heroSyncMode.className = 'text-base font-bold text-emerald-300 mt-1.5';
+                    heroSyncMode.textContent = 'Terhubung';
+                }
+                if (modalBadge) {
+                    modalBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+                    modalBadge.textContent = '✓ Terhubung (Google Sheets Aktif)';
+                }
+            } else {
+                dot.innerHTML = `<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>`;
+                label.className = 'inline-block text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold';
+                label.textContent = 'Mode Lokal';
+
+                if (heroSyncMode) {
+                    heroSyncMode.className = 'text-base font-bold text-amber-300 mt-1.5';
+                    heroSyncMode.textContent = 'Mode Lokal';
+                }
+                if (modalBadge) {
+                    modalBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+                    modalBadge.textContent = 'Mode Lokal (Belum Terhubung)';
+                }
+            }
+        }
+
+        function openSheetsConfigModal() {
+            document.getElementById('appsScriptUrlInput').value = getWebhookUrl();
+            updateSheetsStatusUI();
+            const modal = document.getElementById('sheetsConfigModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSheetsConfigModal() {
+            const modal = document.getElementById('sheetsConfigModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveAppsScriptUrl() {
+            const inputVal = document.getElementById('appsScriptUrlInput').value.trim();
+            if (!inputVal) {
+                showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', 'error');
+                return;
+            }
+            if (!inputVal.startsWith('https://script.google.com/')) {
+                showToast('URL tidak valid. Pastikan URL diawali dengan https://script.google.com/...', 'error');
+                return;
+            }
+            localStorage.setItem(WEBHOOK_URL_KEY, inputVal);
+            updateSheetsStatusUI();
+            showToast('URL Google Sheets berhasil disimpan! Data baru akan otomatis tersinkronisasi.', 'success');
+        }
+
+        function clearAppsScriptUrl() {
+            localStorage.removeItem(WEBHOOK_URL_KEY);
+            document.getElementById('appsScriptUrlInput').value = '';
+            updateSheetsStatusUI();
+            showToast('Integrasi Google Sheets dinonaktifkan. Sistem beralih ke Mode Lokal.', 'info');
+        }
+
+        async function testAppsScriptConnection() {
+            const inputVal = document.getElementById('appsScriptUrlInput').value.trim();
+            if (!inputVal || !inputVal.startsWith('https://script.google.com/')) {
+                showToast('Masukkan URL Web App Google Apps Script yang valid terlebih dahulu.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('testConnBtn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>Menguji Koneksi...</span>';
+
+            try {
+                const res = await fetch(inputVal, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'ping' })
+                });
+                const data = await res.json();
+                if (data && data.status === 'ok') {
+                    localStorage.setItem(WEBHOOK_URL_KEY, inputVal);
+                    updateSheetsStatusUI();
+                    showToast('Koneksi sukses! Google Apps Script siap menerima data.', 'success');
+                } else {
+                    showToast('Respon tidak dikenali. Pastikan kode Apps Script sudah sesuai.', 'error');
+                }
+            } catch (err) {
+                showToast('Gagal terhubung. Pastikan akses Web App diatur ke "Siapa saja (Anyone)".', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+                lucide.createIcons();
+            }
+        }
+
+        function copyAppsScriptCode() {
+            const codeText = document.getElementById('appsScriptCodeBlock').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Kode Google Apps Script berhasil disalin ke clipboard!', 'success');
+            } catch (err) {
+                showToast('Gagal menyalin kode secara otomatis. Silakan salin manual.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function applyAutoColumnWidths(ws, rows) {
+            if (!rows || rows.length === 0) return;
+            const colKeys = Object.keys(rows[0]);
+            ws['!cols'] = colKeys.map(key => {
+                let maxLen = key.length;
+                rows.forEach(r => {
+                    const val = r[key] !== undefined && r[key] !== null ? String(r[key]) : '';
+                    if (val.length > maxLen) maxLen = val.length;
+                });
+                return { wch: Math.min(Math.max(maxLen + 4, 12), 45) };
+            });
+        }
+
+        function exportToExcel() {
+            const records = getRecords();
+            if (records.length === 0) {
+                showToast('Tidak ada data untuk di-export ke Excel.', 'error');
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                showToast('Pustaka Excel (.xlsx) gagal dimuat. Periksa koneksi internet Anda.', 'error');
+                return;
+            }
+
+            try {
+                const wb = XLSX.utils.book_new();
+
+                const allRows = records.map((r, idx) => ({
+                    'No': idx + 1,
+                    'ID Transaksi': r.id,
+                    'Tanggal Pembelian': r.tanggal,
+                    'Waktu Input': r.waktuInput || '-',
+                    'Nama Lengkap': r.nama,
+                    'Jenis Barang Subsidi': r.jenisBarang,
+                    'File KTP': r.ktp ? r.ktp.name : '-',
+                    'Status KK': r.kk ? 'Wajib & Terlampir' : 'Tidak Diperlukan',
+                    'File KK': r.kk ? r.kk.name : 'Tidak Diperlukan',
+                    'Status Kelengkapan': r.status,
+                    'Status Sinkronisasi': r.syncStatus === 'synced' ? 'Cloud Sheets' : (r.syncStatus === 'failed' ? 'Gagal Sync' : 'Lokal')
+                }));
+                const wsAll = XLSX.utils.json_to_sheet(allRows);
+                applyAutoColumnWidths(wsAll, allRows);
+                XLSX.utils.book_append_sheet(wb, wsAll, 'Semua Data');
+
+                const lpgRecords = records.filter(r => r.jenisBarang === 'Gas LPG 3 Kg');
+                const lpgRows = lpgRecords.length > 0
+                    ? lpgRecords.map((r, idx) => ({
+                        'No': idx + 1,
+                        'ID Transaksi': r.id,
+                        'Tanggal Pembelian': r.tanggal,
+                        'Waktu Input': r.waktuInput || '-',
+                        'Nama Lengkap': r.nama,
+                        'File KTP': r.ktp ? r.ktp.name : '-',
+                        'Status KK': 'Wajib & Terlampir',
+                        'File KK': r.kk ? r.kk.name : '-',
+                        'Status Kelengkapan': r.status
+                    }))
+                    : [{
+                        'No': '-',
+                        'ID Transaksi': '-',
+                        'Tanggal Pembelian': '-',
+                        'Waktu Input': '-',
+                        'Nama Lengkap': 'Belum ada data transaksi untuk Gas LPG 3 Kg',
+                        'File KTP': '-',
+                        'Status KK': 'Wajib untuk Gas LPG 3 Kg',
+                        'File KK': '-',
+                        'Status Kelengkapan': '-'
+                    }];
+                const wsLpg = XLSX.utils.json_to_sheet(lpgRows);
+                applyAutoColumnWidths(wsLpg, lpgRows);
+                XLSX.utils.book_append_sheet(wb, wsLpg, 'Gas LPG 3 Kg');
+
+                const nonLpgCommodities = [
+                    { name: 'Beras SPHP', sheetName: 'Beras SPHP' },
+                    { name: 'Pupuk Subsidi', sheetName: 'Pupuk Subsidi' },
+                    { name: 'Minyakita', sheetName: 'Minyakita' }
+                ];
+
+                nonLpgCommodities.forEach(comm => {
+                    const commRecords = records.filter(r => r.jenisBarang === comm.name);
+                    const commRows = commRecords.length > 0
+                        ? commRecords.map((r, idx) => ({
+                            'No': idx + 1,
+                            'ID Transaksi': r.id,
+                            'Tanggal Pembelian': r.tanggal,
+                            'Waktu Input': r.waktuInput || '-',
+                            'Nama Lengkap': r.nama,
+                            'Jenis Barang Subsidi': r.jenisBarang,
+                            'File KTP': r.ktp ? r.ktp.name : '-',
+                            'Status Kelengkapan': r.status || 'Lengkap (KTP)'
+                        }))
+                        : [{
+                            'No': '-',
+                            'ID Transaksi': '-',
+                            'Tanggal Pembelian': '-',
+                            'Waktu Input': '-',
+                            'Nama Lengkap': `Belum ada data transaksi untuk ${comm.name}`,
+                            'Jenis Barang Subsidi': comm.name,
+                            'File KTP': '-',
+                            'Status Kelengkapan': '-'
+                        }];
+
+                    const wsComm = XLSX.utils.json_to_sheet(commRows);
+                    applyAutoColumnWidths(wsComm, commRows);
+                    XLSX.utils.book_append_sheet(wb, wsComm, comm.sheetName);
+                });
+
+                const fileName = `Rekap_Barang_Subsidi_${getTodayISO()}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+                showToast(`Berhasil mengunduh ${fileName} (5 sheet terpisah per barang subsidi).`, 'success');
+            } catch (err) {
+                console.error('Gagal membuat file Excel:', err);
+                showToast('Terjadi kesalahan saat membuat file Excel (.xlsx).', 'error');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            let bgClass = 'bg-slate-900 text-white border-slate-700';
+            let iconName = 'check-circle-2';
+            let iconColor = 'text-energy-400';
+
+            if (type === 'error') {
+                bgClass = 'bg-rose-950 text-rose-50 border-rose-800';
+                iconName = 'alert-octagon';
+                iconColor = 'text-rose-400';
+            } else if (type === 'info') {
+                bgClass = 'bg-slate-800 text-slate-100 border-slate-700';
+                iconName = 'info';
+                iconColor = 'text-sky-400';
+            }
+
+            toast.className = `pointer-events-auto flex items-start gap-3 px-4 py-3.5 rounded-2xl border shadow-xl text-sm font-medium transition-all duration-300 ${bgClass}`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor} shrink-0 mt-0.5"></i>
+                <div class="flex-1 leading-snug">${escapeHtml(message)}</div>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatTanggalIndo(isoDate) {
+            if (!isoDate) return '-';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+            const year = parts[0];
+            const month = months[parseInt(parts[1], 10) - 1] || parts[1];
+            const day = parseInt(parts[2], 10);
+            return `${day} ${month} ${year}`;
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('docPreviewModal')) closeDocModal();
+            if (e.target === document.getElementById('deleteConfirmModal')) closeDeleteModal();
+            if (e.target === document.getElementById('clearAllConfirmModal')) closeClearAllModal();
+            if (e.target === document.getElementById('sheetsConfigModal')) closeSheetsConfigModal();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initClockAndDate();
+            setupFileUpload('ktp');
+            setupFileUpload('kk');
+            updateSheetsStatusUI();
+
+            document.querySelectorAll('input[name="jenisBarang"]').forEach(radio => {
+                radio.addEventListener('change', updateCommodityUI);
+            });
+
+            updateCommodityUI();
+            renderTable();
+        });
+    </script>
+</body>
+</html>
